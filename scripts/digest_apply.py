@@ -30,11 +30,15 @@ def _input_from_args(args: argparse.Namespace) -> ReadingInput:
             for line in args.highlights_file.read_text(encoding="utf-8").splitlines()
             if line.strip()
         )
+    transcript = args.transcript or ""
+    if args.transcript_file:
+        transcript = args.transcript_file.read_text(encoding="utf-8").strip()
     return ReadingInput(
         book_title=args.book_title,
         chapter_title=args.chapter_title,
         highlights=highlights,
         current_problem=args.current_problem or "",
+        transcript=transcript,
     )
 
 
@@ -45,6 +49,8 @@ def main() -> int:
     parser.add_argument("--chapter-title", help="Chapter title when not using --input")
     parser.add_argument("--highlight", action="append", help="Highlight/thought; can be passed multiple times")
     parser.add_argument("--highlights-file", type=Path, help="Plain text highlights, one per line")
+    parser.add_argument("--transcript", help="Free-form read-after voice/text transcript")
+    parser.add_argument("--transcript-file", type=Path, help="Free-form transcript file")
     parser.add_argument("--current-problem", help="Current project/content problem this reading should answer")
     parser.add_argument("--output", type=Path, help="Optional explicit markdown output path")
     parser.add_argument("--writeback", action="store_true", help="Write to the configured Obsidian/folder target")

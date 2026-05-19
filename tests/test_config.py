@@ -70,6 +70,50 @@ def test_setup_script_writes_config_non_interactively(tmp_path):
     assert load_config(output).mode == "folder"
 
 
+def test_setup_script_requires_mode_or_auto(tmp_path):
+    output = tmp_path / "config.toml"
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "setup.py"),
+            "--output",
+            str(output),
+        ],
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+    )
+
+    assert result.returncode == 2
+    assert "请提供 --mode" in result.stderr
+
+
+def test_setup_script_auto_detects_icloud_obsidian_vault(tmp_path):
+    vault = tmp_path / "Library" / "Mobile Documents" / "iCloud~md~obsidian" / "Documents" / "main"
+    (vault / ".obsidian").mkdir(parents=True)
+    output = tmp_path / "config.toml"
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "setup.py"),
+            "--auto-obsidian",
+            "--output",
+            str(output),
+        ],
+        cwd=ROOT,
+        env={"HOME": str(tmp_path)},
+        text=True,
+        capture_output=True,
+    )
+
+    assert result.returncode == 0
+    loaded = load_config(output)
+    assert loaded.mode == "obsidian"
+    assert loaded.path == vault
+
+
 def test_setup_api_key_script_writes_private_key_file(tmp_path):
     output = tmp_path / "api_key"
 

@@ -30,6 +30,24 @@ def _section(markdown: str, heading: str) -> str:
     return markdown[start:end].strip()
 
 
+def _clean_section_text(text: str) -> str:
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    meaningful = [
+        line
+        for line in lines
+        if line not in {"...", "……", "- ...", "- ……"}
+    ]
+    return "\n".join(meaningful).strip()
+
+
+def _evidence_from_card(card: str) -> str:
+    for heading in ("可以马上改的一个动作", "下一步验证", "认知更新", "最有价值的类比"):
+        section = _clean_section_text(_section(card, heading))
+        if section:
+            return section.splitlines()[0].lstrip("- ").strip()
+    return ""
+
+
 def load_cards(paths: list[str | Path]) -> list[str]:
     cards: list[str] = []
     for raw_path in paths:
@@ -46,9 +64,9 @@ def build_weekly_report(report_input: WeeklyReportInput) -> str:
     """Build a concise weekly reading-action report from action cards and context."""
     cards = report_input.cards
     headings = [_first_heading(card) for card in cards]
-    actions = [_section(card, "可以马上改的一个动作") for card in cards]
-    topics = [_section(card, "可发展的内容选题") for card in cards]
-    evidence = [action for action in actions if action]
+    actions = [_evidence_from_card(card) for card in cards]
+    topics = [_clean_section_text(_section(card, "可发展的内容选题")) for card in cards]
+    evidence = [action for action in actions if action and action not in {"...", "……"}]
 
     if not cards:
         main_reading = "本周还没有可复盘的阅读行动卡。"
@@ -97,7 +115,10 @@ def _derive_candidates(headings: list[str], topics: list[str]) -> list[str]:
     for heading in headings[:3]:
         candidates.append(f"延续 {heading}：找下一节能直接改动作的内容")
     for topic in topics:
-        first = topic.splitlines()[0].replace("标题方向：", "").strip()
+        lines = topic.splitlines()
+        if not lines:
+            continue
+        first = lines[0].replace("标题方向：", "").strip()
         if first:
             candidates.append(f"围绕「{first}」补一节案例型阅读")
     candidates.append("从本周最卡的项目问题倒推一节书，而不是顺着目录读。")

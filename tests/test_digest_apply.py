@@ -18,3 +18,18 @@ def test_build_action_card_turns_reading_into_obsidian_ready_markdown():
     assert "carl-weread" in card
     assert "[[" in card and "]]" in card
     assert "## 可发展的内容选题" in card
+
+
+def test_build_action_card_accepts_freeform_transcript():
+    reading = ReadingInput(
+        book_title="建筑也可以很好玩",
+        chapter_title="第一章 古希腊建筑",
+        transcript="我发现古希腊神庙不太像每天去的地方，更像宗祠，是集体活动和共同身份的容器。",
+    )
+
+    card = build_action_card(reading)
+
+    assert "## 原始口述" in card
+    assert "古希腊神庙" in card
+    assert "[[公共建筑的仪式性]]" in card
+    assert "找一个熟悉的公共建筑" in card

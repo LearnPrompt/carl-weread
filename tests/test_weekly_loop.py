@@ -24,3 +24,19 @@ def test_load_cards_accepts_directory(tmp_path):
     path = tmp_path / "card.md"
     path.write_text(CARD, encoding="utf-8")
     assert load_cards([tmp_path]) == [CARD]
+
+
+def test_weekly_report_ignores_placeholder_and_uses_reading_loop_evidence():
+    loop_card = """# 阅读闭环｜古希腊建筑
+
+## 可以马上改的一个动作
+...
+
+## 认知更新
+我原来把“希腊”和“古典”混在一起了，但这次发现爱琴文明更早。
+"""
+
+    report = build_weekly_report(WeeklyReportInput(cards=[loop_card]))
+
+    assert "..." not in report
+    assert "爱琴文明更早" in report

@@ -14,15 +14,50 @@ def default_config_path() -> Path:
     return Path.home() / ".config" / "carl-weread" / "config.toml"
 
 
+def find_obsidian_vaults(home: Path | None = None) -> list[Path]:
+    """Find common local Obsidian vault locations without reading note contents."""
+    home = home or Path.home()
+    roots = [
+        home / "Library" / "Mobile Documents" / "iCloud~md~obsidian" / "Documents",
+        home / "Documents",
+        home,
+    ]
+    vaults: list[Path] = []
+    seen: set[Path] = set()
+    for root in roots:
+        if not root.exists():
+            continue
+        for marker in root.glob("*/.obsidian"):
+            vault = marker.parent
+            if vault not in seen:
+                seen.add(vault)
+                vaults.append(vault)
+    return vaults
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Configure carl-weread context mode.")
-    parser.add_argument("--mode", required=True, choices=sorted(VALID_MODES), help="context mode")
+    parser.add_argument("--mode", choices=sorted(VALID_MODES), help="context mode")
     parser.add_argument("--path", type=Path, help="Obsidian vault or notes folder path for obsidian/folder mode")
+    parser.add_argument("--auto-obsidian", action="store_true", help="Auto-detect a local Obsidian vault and use obsidian mode")
     parser.add_argument("--output", type=Path, default=default_config_path(), help="config file path")
     args = parser.parse_args()
 
+    mode = args.mode
+    path = args.path
+    if args.auto_obsidian:
+        vaults = find_obsidian_vaults()
+        if not vaults:
+            print("配置失败：没有找到 Obsidian vault，请改用 --mode obsidian --path <vault>", file=sys.stderr)
+            return 2
+        mode = "obsidian"
+        path = vaults[0]
+    if mode is None:
+        print("配置失败：请提供 --mode，或使用 --auto-obsidian", file=sys.stderr)
+        return 2
+
     try:
-        write_config(ContextConfig(mode=args.mode, path=args.path), args.output)
+        write_config(ContextConfig(mode=mode, path=path), args.output)
     except ValueError as exc:
         print(f"配置失败：{exc}", file=sys.stderr)
         return 2

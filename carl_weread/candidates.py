@@ -62,7 +62,7 @@ def _is_readable_chapter(title: str, item: dict[str, Any]) -> bool:
     if not is_substantive_chapter_title(normalized):
         return False
     word_count = item.get("wordCount") or item.get("word_count")
-    if isinstance(word_count, int) and word_count <= 20:
+    if isinstance(word_count, int) and word_count < 200:
         return False
     return True
 
