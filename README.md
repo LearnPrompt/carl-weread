@@ -485,4 +485,6 @@ scripts/today.py \
 
 Made by [LearnPrompt](https://github.com/LearnPrompt) · 少读一点，读准一点
 
+<sub>公众号「卡尔的AI沃茨」 · X @aiwarts · <a href="https://learnprompt.pro/workshop/">learnprompt.pro/workshop</a></sub>
+
 </div>
